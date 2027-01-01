@@ -1,0 +1,33 @@
+[project]
+name = "weedsite"
+version = "0.1.0"
+description = "Does a tuned weed classifier recognise the weed, or the place it was photographed?"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.6", "transformers>=5.0", "numpy>=2.0", "scipy>=1.14", "pandas>=2.3",
+  "matplotlib>=3.9", "pillow>=11", "gdown>=5.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.coverage.run]
+omit = ["*/figures.py"]
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
