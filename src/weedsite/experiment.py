@@ -27,6 +27,7 @@ from .labels import NEGATIVE
 from .model import (
     BACKBONE,
     METHODS,
+    REVISION,
     Classifier,
     Loader,
     Settings,
@@ -137,7 +138,7 @@ def run(todo: Sequence[tuple[Fit, Fold]], rows: Sequence[Placed], backbone: Call
 
 def pretrained():
     from transformers import AutoModel
-    return AutoModel.from_pretrained(BACKBONE)
+    return AutoModel.from_pretrained(BACKBONE, revision=REVISION)
 
 
 def main() -> None:

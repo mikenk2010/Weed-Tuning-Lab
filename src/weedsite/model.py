@@ -14,6 +14,7 @@ from torch.nn import functional as F
 
 METHODS = ("head", "lora", "full")
 BACKBONE = "facebook/dinov2-small"
+REVISION = "ed25f3a31f01632728cabb09d1542f84ab7b0056"     # the exact weights, for repeat runs
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
