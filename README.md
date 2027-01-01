@@ -68,7 +68,7 @@ flowchart TD
     B & C & D --> E[Tune DINOv2-small<br/>head, LoRA or every weight]
     E --> F[Recall on the same test photos]
     D --> G[Add 5 to 40 labelled photos<br/>from the new site]
-    G --> F
+    G --> H[Recall on the later half<br/>of that site's photos]
 ```
 
 Five weeds were photographed often enough at two or more sites to be tested this way, which gives ten
