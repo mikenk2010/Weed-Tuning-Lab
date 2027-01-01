@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where were the DeepWeeds photos taken?</title>
+<style>
+  :root { color-scheme: light dark; --page:#f6f5f1; --card:#fff; --ink:#191919; --soft:#666;
+    --line:#e3e1da; --sure:#257de0; --open:#8a8880; }
+  @media (prefers-color-scheme: dark) { :root { --page:#111; --card:#191919; --ink:#efefef;
+    --soft:#9c9c9c; --line:#333; --sure:#338ced; --open:#8f8d86; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px clamp(16px,4vw,48px); background:var(--page); color:var(--ink);
+    font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+  main { max-width:1120px; margin:auto; }
+  h1 { font-size:clamp(1.5rem,1rem + 2vw,2.25rem); line-height:1.15; margin:0 0 8px; }
+  p { max-width:66ch; color:var(--soft); margin:0 0 20px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; margin-bottom:12px; }
+  select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line);
+    border-radius:6px; padding:6px 10px; }
+  select:focus-visible, circle:focus-visible { outline:2px solid var(--sure); outline-offset:2px; }
+  .key { display:inline-flex; gap:6px; align-items:center; color:var(--soft); font-size:.9rem; }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--sure); }
+  .dot.open { background:none; border:2px dashed var(--open); }
+  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:8px; overflow-x:auto; }
+  svg { display:block; width:100%; min-width:720px; height:auto; }
+  text { fill:var(--soft); font-size:13px; } text.site { fill:var(--ink); font-size:14px; }
+  .grid { stroke:var(--line); }
+  .sure { fill:var(--sure); fill-opacity:.75; stroke:var(--card); stroke-width:1.5; }
+  .open { fill:var(--card); fill-opacity:.01; stroke:var(--open); stroke-width:1.5;
+    stroke-dasharray:3 3; }
+  output { display:block; min-height:3.2em; margin-top:14px; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th,td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); }
+  td.n { font-variant-numeric:tabular-nums; }
+  details { margin-top:16px; } summary { cursor:pointer; }
+</style>
+<main>
+  <h1>Where were the DeepWeeds photos taken?</h1>
+  <p>Each circle is one visit, sized by its number of photos. A filled circle has only one site that
+  fits the published counts. A dashed circle is drawn at every site that could fit.</p>
+  <div class="bar">
+    <label>Show <select id="pick"></select></label>
+    <span class="key"><span class="dot"></span>One possible site</span>
+    <span class="key"><span class="dot open"></span>More than one</span>
+    <span class="key" id="total"></span>
+  </div>
+  <figure><svg id="plot" viewBox="0 0 1080 430" role="img"
+    aria-label="Visits by date and site"></svg></figure>
+  <output id="detail">Point at a circle, or move to it with Tab, to see the visit.</output>
+  <details><summary>Show the visits as a table</summary><table><thead><tr><th>Start</th>
+    <th>Photos</th><th>Possible sites</th></tr></thead><tbody id="rows"></tbody></table></details>
+</main>
+<script>
+const SITES = __SITES__, VISITS = __VISITS__;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const left = 130, right = 1060, top0 = 34, step = 46;
+const from = Date.parse("2016-09-01"), to = Date.parse("2018-04-15");
+const x = t => left + (Date.parse(t) - from) / (to - from) * (right - left);
+const y = s => top0 + SITES.indexOf(s) * step;
+const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text; $("plot").append(e); return e; };
+const names = [...new Set(VISITS.flatMap(v => Object.keys(v.counts)))].sort();
+for (const n of ["All photos", ...names]) $("pick").add(new Option(n));
+const list = c => Object.entries(c).map(([k, n]) => `${n} ${k}`).join(", ");
+function draw() {
+  const only = $("pick").selectedIndex ? $("pick").value : null;
+  $("plot").replaceChildren(); $("rows").replaceChildren();
+  for (const s of SITES) { add("line", {x1:left, x2:right, y1:y(s), y2:y(s), class:"grid"});
+    add("text", {x:8, y:y(s) + 5, class:"site"}, s); }
+  for (const d of ["2016-10-01","2017-01-01","2017-04-01","2017-07-01","2017-10-01","2018-01-01",
+    "2018-04-01"]) add("text", {x:x(d), y:422, "text-anchor":"middle"},
+    new Date(d).toLocaleDateString("en-AU", {month:"short", year:"numeric", timeZone:"UTC"}));
+  const size = v => only ? v.counts[only] || 0 : Object.values(v.counts).reduce((a, b) => a + b, 0);
+  const shown = VISITS.filter(size).sort((a, b) => size(b) - size(a));
+  let sure = 0, all = 0;
+  for (const v of shown) { const n = size(v), one = v.sites.length === 1; all += n; if (one) sure += n;
+    for (const s of v.sites) { const c = add("circle", {cx:x(v.start), cy:y(s), tabindex:0,
+      r:Math.max(4, Math.sqrt(n) * .62), class:one ? "sure" : "open"});
+      const tell = () => $("detail").textContent = `${v.start.replace("T", " ")}: ${list(v.counts)}. `
+        + (one ? `Taken at ${s}.` : `Could be ${v.sites.join(", ")}.`);
+      c.onmouseenter = tell; c.onfocus = tell; } }
+  for (const v of [...shown].sort((a, b) => a.start < b.start ? -1 : 1)) {
+    const r = $("rows").insertRow(); r.insertCell().textContent = v.start.replace("T", " ");
+    r.insertCell().textContent = list(v.counts); r.insertCell().textContent = v.sites.join(", "); }
+  $("total").textContent = `${sure.toLocaleString()} of ${all.toLocaleString()} photos certain`;
+}
+$("pick").onchange = draw; draw();
+</script>
+</html>

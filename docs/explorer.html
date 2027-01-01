@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where were the DeepWeeds photos taken?</title>
+<style>
+  :root { color-scheme: light dark; --page:#f6f5f1; --card:#fff; --ink:#191919; --soft:#666;
+    --line:#e3e1da; --sure:#257de0; --open:#8a8880; }
+  @media (prefers-color-scheme: dark) { :root { --page:#111; --card:#191919; --ink:#efefef;
+    --soft:#9c9c9c; --line:#333; --sure:#338ced; --open:#8f8d86; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px clamp(16px,4vw,48px); background:var(--page); color:var(--ink);
+    font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+  main { max-width:1120px; margin:auto; }
+  h1 { font-size:clamp(1.5rem,1rem + 2vw,2.25rem); line-height:1.15; margin:0 0 8px; }
+  p { max-width:66ch; color:var(--soft); margin:0 0 20px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; margin-bottom:12px; }
+  select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line);
+    border-radius:6px; padding:6px 10px; }
+  select:focus-visible, circle:focus-visible { outline:2px solid var(--sure); outline-offset:2px; }
+  .key { display:inline-flex; gap:6px; align-items:center; color:var(--soft); font-size:.9rem; }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--sure); }
+  .dot.open { background:none; border:2px dashed var(--open); }
+  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:8px; overflow-x:auto; }
+  svg { display:block; width:100%; min-width:720px; height:auto; }
+  text { fill:var(--soft); font-size:13px; } text.site { fill:var(--ink); font-size:14px; }
+  .grid { stroke:var(--line); }
+  .sure { fill:var(--sure); fill-opacity:.75; stroke:var(--card); stroke-width:1.5; }
+  .open { fill:var(--card); fill-opacity:.01; stroke:var(--open); stroke-width:1.5;
+    stroke-dasharray:3 3; }
+  output { display:block; min-height:3.2em; margin-top:14px; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th,td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); }
+  td.n { font-variant-numeric:tabular-nums; }
+  details { margin-top:16px; } summary { cursor:pointer; }
+</style>
+<main>
+  <h1>Where were the DeepWeeds photos taken?</h1>
+  <p>Each circle is one visit, sized by its number of photos. A filled circle has only one site that
+  fits the published counts. A dashed circle is drawn at every site that could fit.</p>
+  <div class="bar">
+    <label>Show <select id="pick"></select></label>
+    <span class="key"><span class="dot"></span>One possible site</span>
+    <span class="key"><span class="dot open"></span>More than one</span>
+    <span class="key" id="total"></span>
+  </div>
+  <figure><svg id="plot" viewBox="0 0 1080 430" role="img"
+    aria-label="Visits by date and site"></svg></figure>
+  <output id="detail">Point at a circle, or move to it with Tab, to see the visit.</output>
+  <details><summary>Show the visits as a table</summary><table><thead><tr><th>Start</th>
+    <th>Photos</th><th>Possible sites</th></tr></thead><tbody id="rows"></tbody></table></details>
+</main>
+<script>
+const SITES = ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "Kelso", "McKinlay", "Paluma"], VISITS = [{"start": "2016-09-28T14:03", "counts": {"Chinee apple": 12}, "sites": ["Douglas"]}, {"start": "2016-12-07T11:07", "counts": {"Chinee apple": 42, "Lantana": 1, "Negative": 4}, "sites": ["Douglas", "Paluma"]}, {"start": "2016-12-07T14:23", "counts": {"Lantana": 2, "Snake weed": 10, "Chinee apple": 5}, "sites": ["Douglas"]}, {"start": "2017-01-26T09:51", "counts": {"Lantana": 63}, "sites": ["Paluma"]}, {"start": "2017-01-27T10:07", "counts": {"Lantana": 113}, "sites": ["Paluma"]}, {"start": "2017-01-28T10:19", "counts": {"Negative": 93, "Snake weed": 1}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-01-29T10:19", "counts": {"Negative": 96}, "sites": ["Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-01-30T10:20", "counts": {"Lantana": 50}, "sites": ["Paluma"]}, {"start": "2017-02-07T14:15", "counts": {"Snake weed": 50}, "sites": ["Douglas"]}, {"start": "2017-02-07T15:34", "counts": {"Chinee apple": 27}, "sites": ["Douglas", "Hervey Range"]}, {"start": "2017-02-10T13:01", "counts": {"Snake weed": 167, "Chinee apple": 126}, "sites": ["Douglas"]}, {"start": "2017-02-17T09:52", "counts": {"Snake weed": 109, "Chinee apple": 149}, "sites": ["Douglas"]}, {"start": "2017-02-17T14:34", "counts": {"Snake weed": 44, "Chinee apple": 35}, "sites": ["Douglas"]}, {"start": "2017-03-04T12:35", "counts": {"Chinee apple": 47, "Snake weed": 76}, "sites": ["Douglas"]}, {"start": "2017-03-04T15:30", "counts": {"Snake weed": 1}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-03-15T08:48", "counts": {"Negative": 71, "Lantana": 1}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-04-04T15:35", "counts": {"Snake weed": 42}, "sites": ["Paluma"]}, {"start": "2017-04-05T15:44", "counts": {"Chinee apple": 47, "Negative": 1}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-04-10T12:35", "counts": {"Chinee apple": 32, "Negative": 2}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-04-10T15:33", "counts": {"Snake weed": 27, "Chinee apple": 21}, "sites": ["Douglas"]}, {"start": "2017-05-01T14:22", "counts": {"Lantana": 79, "Negative": 68, "Siam weed": 2}, "sites": ["Paluma"]}, {"start": "2017-05-21T15:34", "counts": {"Lantana": 6}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-05-21T16:40", "counts": {"Lantana": 1}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-05-22T09:34", "counts": {"Lantana": 7}, "sites": ["Paluma"]}, {"start": "2017-05-22T12:34", "counts": {"Lantana": 5}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-06-10T12:08", "counts": {"Lantana": 75}, "sites": ["Paluma"]}, {"start": "2017-06-27T10:33", "counts": {"Chinee apple": 22, "Negative": 2, "Snake weed": 14}, "sites": ["Douglas"]}, {"start": "2017-06-30T15:02", "counts": {"Snake weed": 88, "Chinee apple": 2, "Negative": 5}, "sites": ["Douglas"]}, {"start": "2017-07-04T15:04", "counts": {"Snake weed": 43, "Negative": 4, "Chinee apple": 22}, "sites": ["Douglas"]}, {"start": "2017-07-05T16:02", "counts": {"Snake weed": 104, "Chinee apple": 8, "Negative": 7}, "sites": ["Douglas"]}, {"start": "2017-07-06T10:51", "counts": {"Snake weed": 53, "Negative": 2, "Prickly acacia": 1, "Chinee apple": 2}, "sites": ["Douglas"]}, {"start": "2017-07-06T13:00", "counts": {"Lantana": 10}, "sites": ["Paluma"]}, {"start": "2017-07-07T11:01", "counts": {"Chinee apple": 29, "Snake weed": 17, "Negative": 2}, "sites": ["Douglas"]}, {"start": "2017-07-11T11:27", "counts": {"Negative": 1, "Snake weed": 14, "Chinee apple": 33}, "sites": ["Douglas"]}, {"start": "2017-07-14T11:02", "counts": {"Lantana": 469}, "sites": ["Paluma"]}, {"start": "2017-07-14T16:58", "counts": {"Lantana": 30}, "sites": ["Paluma"]}, {"start": "2017-07-14T17:58", "counts": {"Lantana": 3}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-07-14T18:58", "counts": {"Lantana": 19}, "sites": ["Paluma"]}, {"start": "2017-07-15T10:00", "counts": {"Lantana": 124}, "sites": ["Paluma"]}, {"start": "2017-07-18T09:42", "counts": {"Chinee apple": 77, "Snake weed": 22, "Negative": 1}, "sites": ["Douglas"]}, {"start": "2017-07-18T13:17", "counts": {"Snake weed": 88, "Chinee apple": 10}, "sites": ["Douglas"]}, {"start": "2017-07-21T11:48", "counts": {"Chinee apple": 2, "Lantana": 1}, "sites": ["Douglas"]}, {"start": "2017-07-27T09:39", "counts": {"Negative": 2, "Prickly acacia": 2}, "sites": ["McKinlay"]}, {"start": "2017-07-27T11:15", "counts": {"Prickly acacia": 521, "Negative": 5}, "sites": ["McKinlay"]}, {"start": "2017-07-28T11:52", "counts": {"Prickly acacia": 161}, "sites": ["McKinlay"]}, {"start": "2017-07-28T14:56", "counts": {"Prickly acacia": 84, "Negative": 66}, "sites": ["McKinlay"]}, {"start": "2017-07-29T08:57", "counts": {"Prickly acacia": 129, "Negative": 3}, "sites": ["McKinlay"]}, {"start": "2017-07-29T15:31", "counts": {"Prickly acacia": 32}, "sites": ["McKinlay"]}, {"start": "2017-08-03T13:07", "counts": {"Chinee apple": 10, "Snake weed": 1}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-08-04T13:19", "counts": {"Chinee apple": 5, "Lantana": 5}, "sites": ["Douglas", "Paluma"]}, {"start": "2017-08-11T10:06", "counts": {"Chinee apple": 313, "Snake weed": 1}, "sites": ["Hervey Range"]}, {"start": "2017-08-11T15:48", "counts": {"Chinee apple": 27}, "sites": ["Douglas", "Hervey Range"]}, {"start": "2017-09-06T09:11", "counts": {"Parthenium": 193, "Chinee apple": 1}, "sites": ["Kelso"]}, {"start": "2017-09-06T13:05", "counts": {"Parthenium": 56}, "sites": ["Kelso"]}, {"start": "2017-09-13T09:54", "counts": {"Parthenium": 224, "Rubber vine": 75}, "sites": ["Charters Towers"]}, {"start": "2017-09-13T11:52", "counts": {"Rubber vine": 118, "Parthenium": 22}, "sites": ["Charters Towers"]}, {"start": "2017-09-13T15:52", "counts": {"Parthenium": 5}, "sites": ["Kelso"]}, {"start": "2017-09-20T09:38", "counts": {"Parkinsonia": 109, "Prickly acacia": 19, "Negative": 1, "Rubber vine": 1}, "sites": ["Cluden"]}, {"start": "2017-09-20T11:04", "counts": {"Parkinsonia": 206, "Prickly acacia": 4}, "sites": ["Cluden"]}, {"start": "2017-09-20T13:02", "counts": {"Prickly acacia": 1, "Parkinsonia": 80}, "sites": ["Cluden"]}, {"start": "2017-09-20T15:58", "counts": {"Parkinsonia": 292, "Prickly acacia": 13}, "sites": ["Cluden"]}, {"start": "2017-10-25T07:31", "counts": {"Parthenium": 516, "Snake weed": 17, "Chinee apple": 19}, "sites": ["Kelso"]}, {"start": "2017-10-25T17:19", "counts": {"Parthenium": 6}, "sites": ["Kelso"]}, {"start": "2017-11-02T09:29", "counts": {"Prickly acacia": 95, "Negative": 7, "Parkinsonia": 78}, "sites": ["Cluden"]}, {"start": "2017-11-02T11:46", "counts": {"Parkinsonia": 266}, "sites": ["Cluden"]}, {"start": "2017-11-08T12:39", "counts": {"Rubber vine": 19}, "sites": ["Douglas"]}, {"start": "2017-11-09T07:03", "counts": {"Rubber vine": 187}, "sites": ["Douglas"]}, {"start": "2017-11-09T08:44", "counts": {"Rubber vine": 310}, "sites": ["Douglas"]}, {"start": "2017-11-09T17:54", "counts": {"Rubber vine": 4}, "sites": ["Douglas"]}, {"start": "2017-11-09T19:37", "counts": {"Rubber vine": 35}, "sites": ["Douglas"]}, {"start": "2017-11-13T06:04", "counts": {"Rubber vine": 7}, "sites": ["Douglas"]}, {"start": "2017-11-13T06:05", "counts": {"Siam weed": 18}, "sites": ["Black River"]}, {"start": "2017-11-13T09:13", "counts": {"Rubber vine": 153}, "sites": ["Douglas"]}, {"start": "2017-11-13T10:11", "counts": {"Siam weed": 772}, "sites": ["Black River"]}, {"start": "2017-11-21T07:11", "counts": {"Siam weed": 269}, "sites": ["Black River"]}, {"start": "2017-11-21T10:10", "counts": {"Siam weed": 7}, "sites": ["Black River"]}, {"start": "2017-11-21T18:10", "counts": {"Siam weed": 6}, "sites": ["Black River"]}, {"start": "2017-11-22T09:55", "counts": {"Rubber vine": 100}, "sites": ["Douglas"]}, {"start": "2017-12-01T11:56", "counts": {"Negative": 35}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-03T08:20", "counts": {"Negative": 6}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-03T16:43", "counts": {"Negative": 194}, "sites": ["Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-05T12:34", "counts": {"Negative": 59}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-05T13:36", "counts": {"Negative": 132}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-12T09:28", "counts": {"Negative": 408}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-17T10:05", "counts": {"Negative": 19}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-17T11:55", "counts": {"Negative": 1}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-17T18:34", "counts": {"Negative": 68}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-18T10:28", "counts": {"Negative": 473}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "McKinlay", "Paluma"]}, {"start": "2017-12-19T09:26", "counts": {"Negative": 636}, "sites": ["Cluden", "Douglas", "McKinlay", "Paluma"]}, {"start": "2017-12-19T12:36", "counts": {"Negative": 8}, "sites": ["Black River", "Charters Towers", "Cluden", "Douglas", "Hervey Range", "McKinlay", "Paluma"]}, {"start": "2017-12-20T08:21", "counts": {"Negative": 825}, "sites": ["Cluden", "Douglas", "McKinlay", "Paluma"]}, {"start": "2018-01-05T09:12", "counts": {"Negative": 601}, "sites": ["Black River", "Douglas", "Paluma"]}, {"start": "2018-01-09T06:58", "counts": {"Negative": 599, "Snake weed": 10}, "sites": ["Black River"]}, {"start": "2018-01-09T08:51", "counts": {"Snake weed": 17, "Negative": 893}, "sites": ["Kelso"]}, {"start": "2018-01-12T07:00", "counts": {"Negative": 1226}, "sites": ["Cluden", "Douglas"]}, {"start": "2018-01-19T10:43", "counts": {"Negative": 537}, "sites": ["Charters Towers", "Cluden", "Douglas", "McKinlay", "Paluma"]}, {"start": "2018-01-25T09:09", "counts": {"Negative": 605}, "sites": ["Charters Towers", "Cluden", "Douglas", "McKinlay", "Paluma"]}, {"start": "2018-01-25T12:31", "counts": {"Negative": 471}, "sites": ["Douglas", "Hervey Range", "Paluma"]}, {"start": "2018-03-22T10:19", "counts": {"Negative": 867}, "sites": ["Douglas", "McKinlay", "Paluma"]}];
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const left = 130, right = 1060, top0 = 34, step = 46;
+const from = Date.parse("2016-09-01"), to = Date.parse("2018-04-15");
+const x = t => left + (Date.parse(t) - from) / (to - from) * (right - left);
+const y = s => top0 + SITES.indexOf(s) * step;
+const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text; $("plot").append(e); return e; };
+const names = [...new Set(VISITS.flatMap(v => Object.keys(v.counts)))].sort();
+for (const n of ["All photos", ...names]) $("pick").add(new Option(n));
+const list = c => Object.entries(c).map(([k, n]) => `${n} ${k}`).join(", ");
+function draw() {
+  const only = $("pick").selectedIndex ? $("pick").value : null;
+  $("plot").replaceChildren(); $("rows").replaceChildren();
+  for (const s of SITES) { add("line", {x1:left, x2:right, y1:y(s), y2:y(s), class:"grid"});
+    add("text", {x:8, y:y(s) + 5, class:"site"}, s); }
+  for (const d of ["2016-10-01","2017-01-01","2017-04-01","2017-07-01","2017-10-01","2018-01-01",
+    "2018-04-01"]) add("text", {x:x(d), y:422, "text-anchor":"middle"},
+    new Date(d).toLocaleDateString("en-AU", {month:"short", year:"numeric", timeZone:"UTC"}));
+  const size = v => only ? v.counts[only] || 0 : Object.values(v.counts).reduce((a, b) => a + b, 0);
+  const shown = VISITS.filter(size).sort((a, b) => size(b) - size(a));
+  let sure = 0, all = 0;
+  for (const v of shown) { const n = size(v), one = v.sites.length === 1; all += n; if (one) sure += n;
+    for (const s of v.sites) { const c = add("circle", {cx:x(v.start), cy:y(s), tabindex:0,
+      r:Math.max(4, Math.sqrt(n) * .62), class:one ? "sure" : "open"});
+      const tell = () => $("detail").textContent = `${v.start.replace("T", " ")}: ${list(v.counts)}. `
+        + (one ? `Taken at ${s}.` : `Could be ${v.sites.join(", ")}.`);
+      c.onmouseenter = tell; c.onfocus = tell; } }
+  for (const v of [...shown].sort((a, b) => a.start < b.start ? -1 : 1)) {
+    const r = $("rows").insertRow(); r.insertCell().textContent = v.start.replace("T", " ");
+    r.insertCell().textContent = list(v.counts); r.insertCell().textContent = v.sites.join(", "); }
+  $("total").textContent = `${sure.toLocaleString()} of ${all.toLocaleString()} photos certain`;
+}
+$("pick").onchange = draw; draw();
+</script>
+</html>
