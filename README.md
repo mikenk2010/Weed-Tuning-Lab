@@ -10,8 +10,8 @@ site appears in both training and test. A robot sent to a new property does not 
 This project measures what happens at a site the model has never seen, which way of tuning holds up
 best, and how many new labelled photos repair it.
 
-> **Status:** the site tracing below is finished. The training code is written and tested, but no
-> model has been trained on the photos yet, so there are no accuracy results here. They will be added
+> **Status:** the site tracing below is finished, and all 17,509 photos are downloaded and checked. No
+> model has been trained on them yet, so there are no accuracy results here. They will be added
 > whichever way they fall.
 
 ## Why the site matters
@@ -22,7 +22,14 @@ These are the dataset's own published counts. Every Parkinsonia photo is from Cl
 1,074 Siam weed photos are from Black River. Someone who knew only the site, and always guessed its
 most common weed, would name **76% of the weed photos correctly without looking at a plant**.
 
-That does not prove a model takes this shortcut. It shows that a shuffled test cannot rule it out.
+That does not prove a model takes this shortcut. It shows that a shuffled test cannot rule it out, and
+shuffled tests are still in use: [a 2026 study](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2026.1747863/full)
+splits the same photos 80:20 by weed, without separating sites.
+
+Light, colour and ground cover change as well, both between sites and within them. These are the five
+weeds this project tests, each at two sites:
+
+![The same five weeds at two sites each](docs/figures/same-weed-two-sites.jpg)
 
 ## Finding out where each photo was taken
 
@@ -114,6 +121,7 @@ make analyse    # recall, new-site drop and label-budget tables
 DeepWeeds photos and labels: Olsen, A. et al. (2019), *DeepWeeds: A Multiclass Weed Species Image
 Dataset for Deep Learning*, Scientific Reports 9, 2058, released under
 [CC BY 4.0](https://github.com/AlexOlsen/DeepWeeds). `data/sites.csv` is derived from their labels and
-Table 1 and is shared under the same licence. The photos are not copied into this repository.
+Table 1 and is shared under the same licence. The photo figure above shows 30 of their photos,
+resized. No other photos are copied into this repository.
 
 Code: [Apache-2.0](LICENSE).

@@ -9,12 +9,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
+from PIL import Image
 
+from .design import cells
 from .labels import NEGATIVE
 from .sites import ROOT, certain_counts, read
 from .trace import PUBLISHED, SITES, site_only_accuracy
 
 OUT = ROOT / "docs" / "figures"
+IMAGES = ROOT / "data" / "raw" / "images"
 INK, SOFT, LINE, BLUE, GREY = "#191919", "#666666", "#e7e7e7", "#257de0", "#d5d3cc"
 RAMP = LinearSegmentedColormap.from_list("blue", ["#cce3fd", "#6aabf1", "#257de0", "#0e3d7e"])
 WEEDS = [s for s in PUBLISHED if s != NEGATIVE]
@@ -25,7 +28,8 @@ plt.rcParams.update({"font.family": ["Arial", "Liberation Sans", "DejaVu Sans"],
 
 def _save(fig: plt.Figure, name: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / name, dpi=180, bbox_inches="tight", pad_inches=0.2)
+    dpi = 150 if name.endswith("jpg") else 180
+    fig.savefig(OUT / name, dpi=dpi, bbox_inches="tight", pad_inches=0.2)
     plt.close(fig)
 
 
@@ -82,6 +86,34 @@ def traced_photos() -> None:
     _save(fig, "traced-photos.png")
 
 
+def same_weed_two_sites(each: int = 3) -> None:
+    """Photos of the five tested weeds at both of their sites, evenly spaced through each shoot."""
+    rows = read()
+    tests = cells(rows)
+    weeds = sorted({c.species for c in tests})
+    fig, axes = plt.subplots(len(weeds), 2 * each + 1, figsize=(9.5, 8.3), layout="constrained",
+                             width_ratios=[1] * each + [0.12] + [1] * each)
+    for line, weed in zip(axes, weeds, strict=True):
+        line[each].axis("off")
+        line[0].set_ylabel(weed, color=INK, fontsize=11)
+        for side, site in enumerate(c.site for c in tests if c.species == weed):
+            here = sorted((r.photo.taken, r.photo.name) for r in rows
+                          if r.photo.species == weed and r.site == site)
+            start = side * (each + 1)
+            line[start].set_title(site, loc="left", fontsize=10, color=SOFT, pad=3)
+            for j in range(each):
+                name = here[(2 * j + 1) * len(here) // (2 * each)][1]
+                line[start + j].imshow(Image.open(IMAGES / name))
+    for ax in axes.flat:
+        ax.set(xticks=[], yticks=[])
+        ax.spines[:].set_visible(False)
+    _title(fig, "The same weed can look very different at another site",
+           "Three photos per weed and site, evenly spaced in time. Photos: DeepWeeds, CC BY 4.0.")
+    _save(fig, "same-weed-two-sites.jpg")
+
+
 if __name__ == "__main__":
     weed_by_site()
     traced_photos()
+    if IMAGES.is_dir():
+        same_weed_two_sites()
